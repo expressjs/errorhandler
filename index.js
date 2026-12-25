@@ -94,8 +94,8 @@ exports = module.exports = function errorHandler (options) {
       res.statusCode = err.status
     }
 
-    // default status code to 500
-    if (res.statusCode < 400) {
+    // default status code to 500, also for values Node.js would reject
+    if (!(res.statusCode >= 400 && res.statusCode < 1000)) {
       res.statusCode = 500
     }
 
