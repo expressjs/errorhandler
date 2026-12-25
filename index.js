@@ -27,6 +27,7 @@ var util = require('util')
 
 var DOUBLE_SPACE_REGEXP = /\x20{2}/g
 var NEW_LINE_REGEXP = /\n/g
+var PLACEHOLDER_REGEXP = /\{(error|stack|statusCode|style|title)\}/g
 var STYLESHEET = fs.readFileSync(path.join(__dirname, '/public/style.css'), 'utf8')
 var TEMPLATE = fs.readFileSync(path.join(__dirname, '/public/error.html'), 'utf8')
 var inspect = util.inspect
@@ -129,12 +130,18 @@ exports = module.exports = function errorHandler (options) {
       var stackHtml = stack
         .map(function (v) { return '<li>' + escapeHtmlBlock(v) + '</li>' })
         .join('')
-      var body = TEMPLATE
-        .replace('{style}', STYLESHEET)
-        .replace('{stack}', stackHtml)
-        .replace('{title}', escapeHtml(exports.title))
-        .replace('{statusCode}', res.statusCode)
-        .replace(/\{error\}/g, errorHtml)
+      var values = {
+        error: errorHtml,
+        stack: stackHtml,
+        statusCode: res.statusCode,
+        style: STYLESHEET,
+        title: escapeHtml(exports.title)
+      }
+      // a replacer function inserts values as plain text, without
+      // expanding "$&" or other special patterns
+      var body = TEMPLATE.replace(PLACEHOLDER_REGEXP, function (match, name) {
+        return values[name]
+      })
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       res.end(body)
     // json

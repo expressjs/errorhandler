@@ -125,6 +125,8 @@ describe('errorHandler()', function () {
           .set('Accept', 'text/html')
           .expect('Content-Type', /text\/html/)
           .expect(/<title>Error: boom!<\/title>/)
+          .expect(/<style>\* {/)
+          .expect(/<h1>Connect<\/h1>/)
           .expect(/<h2><em>500<\/em> Error: boom!<\/h2>/)
           .expect(/<li> &nbsp; &nbsp;at/)
           .expect(500, done)
@@ -138,6 +140,31 @@ describe('errorHandler()', function () {
           .expect(/<title>Error<\/title>/)
           .expect(/<h2><em>500<\/em> Error<\/h2>/)
           .expect(/<li>{ foo: &#39;bar&#39;, fizz: &#39;buzz&#39; }<\/li>/)
+          .expect(500, done)
+      })
+
+      it('should keep "$" patterns in the message as text', function (done) {
+        var err = new Error('price is $& and $`')
+        err.stack = 'Error: price is $& and $`'
+
+        request(createServer(err))
+          .get('/')
+          .set('Accept', 'text/html')
+          .expect('Content-Type', /text\/html/)
+          .expect(/<title>Error: price is \$&amp; and \$`<\/title>/)
+          .expect(/<h2><em>500<\/em> Error: price is \$&amp; and \$`<\/h2>/)
+          .expect(500, done)
+      })
+
+      it('should keep "$" patterns in the stack as text', function (done) {
+        var err = new Error('boom!')
+        err.stack = 'Error: boom!\nat $` and $&'
+
+        request(createServer(err))
+          .get('/')
+          .set('Accept', 'text/html')
+          .expect('Content-Type', /text\/html/)
+          .expect(/<li>at \$` and \$&amp;<\/li>/)
           .expect(500, done)
       })
     })
