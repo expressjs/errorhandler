@@ -36,6 +36,33 @@ describe('errorHandler()', function () {
       })
     })
 
+    describe('when err.status is a numeric string', function () {
+      it('should set res.statusCode', function (done) {
+        var server = createServer({ status: '400' })
+        request(server)
+          .get('/')
+          .expect(400, done)
+      })
+    })
+
+    describe('when err.status is not a number', function () {
+      it('should set the status code to 500', function (done) {
+        var server = createServer({ status: 'ECONNREFUSED' })
+        request(server)
+          .get('/')
+          .expect(500, done)
+      })
+    })
+
+    describe('when err.status is above 999', function () {
+      it('should set the status code to 500', function (done) {
+        var server = createServer({ status: 1000 })
+        request(server)
+          .get('/')
+          .expect(500, done)
+      })
+    })
+
     describe('when err.statusCode exists', function () {
       it('should set res.statusCode', function (done) {
         var server = createServer({ statusCode: 404 })
